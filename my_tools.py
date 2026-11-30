@@ -7,6 +7,7 @@ from langchain_core.tools import tool
 
 # my_tools.py 所在的目录,也就是项目根目录
 _BASE_DIR = Path(__file__).resolve().parent
+_OUTPUT_DIR = (_BASE_DIR / "outputs").resolve()
 
 _BIN_OPS = {
     ast.Add: operator.add,
@@ -68,7 +69,26 @@ def read_file(path:str) ->str:
         return target.read_text(encoding="utf-8")
     except UnicodeDecodeError:
         return "读取失败：文件不是 UTF-8 文本"
+@tool
+def write_file(path: str,content: str) ->str:
+    """将文本内容写入项目的 outputs 目录
+    Args:
+        path: 相对项目根目录的文件路径，必须以 outputs/开头，例如 outputs/results.txt
+        content: 要写入的文件内容
+    """
 
+    target = (_BASE_DIR / path).resolve()
+    try:
+        target.relative_to(_OUTPUT_DIR)
+    except ValueError:
+        return "拒绝访问: 只能写入 outputs 目录"
+
+    try:
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text(content,encoding="utf-8")
+        return f"写入成功: {path}"
+    except OSError as exc:
+        return f"写入失败: {exc}"
 @tool
 def calculator(expression: str) ->str:
     """计算数学表达式，支持 + - * / % ** 和括号，例如（12+8）*3

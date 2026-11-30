@@ -4,9 +4,9 @@ import operator
 from langchain_ollama import ChatOllama
 from langchain_core.messages import AnyMessage,HumanMessage,ToolMessage
 from langgraph.graph import StateGraph,START,END
-from my_tools import get_current_time,read_file,calculator
+from my_tools import get_current_time,read_file,calculator,write_file
 
-tools = [get_current_time,read_file,calculator]
+tools = [get_current_time,read_file,calculator,write_file]
 tool_by_name = {t.name:t for t in tools}
 
 model = ChatOllama(
@@ -43,9 +43,8 @@ def tool_node(state:State):
             ToolMessage(
                 content=str(result),
                 tool_call_id=tc["id"],
-                
+            )
         )
-    )
         
     return {"messages":out}
 
@@ -76,6 +75,7 @@ if __name__ == "__main__":
         "现在几点了？",
         "帮我算（12+8）*3",
         "读一下 docs/note.txt 里面写了什么",
+        "“把5-4工具测试完成”写入 outputs/result.txt",
     ]
 
     for question in questions:
