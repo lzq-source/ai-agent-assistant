@@ -1,3 +1,4 @@
+import os
 from typing import Annotated,Literal,TypedDict
 import operator
 
@@ -11,7 +12,7 @@ tool_by_name = {t.name:t for t in tools}
 
 model = ChatOllama(
     model="qwen2.5:3b",
-    base_url="http://127.0.0.1:11434",
+    base_url=os.getenv("OLLAMA_BASE_URL","http://127.0.0.1:11434"),
 )
 model_with_tools = model.bind_tools(tools)
 
@@ -29,9 +30,9 @@ def tool_node(state:State):
     for tc in state["messages"][-1].tool_calls:
         name = tc["name"]
         print(f"[tool_node] 调用工具：{name} | 参数：{tc['args']}")
-        
+
         t = tool_by_name.get(name)
-        
+
         if t is None:
             result = f"工具不存在：{name}"
         else:
@@ -45,7 +46,6 @@ def tool_node(state:State):
                 tool_call_id=tc["id"],
             )
         )
-        
     return {"messages":out}
 
 def should_continue(state: State) -> Literal["tool_node","__end__"]:
