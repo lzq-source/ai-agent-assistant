@@ -45,6 +45,7 @@ flowchart LR
 | `requirements.txt` | Python 依赖清单 |
 | `Dockerfile` | 后端镜像构建脚本 |
 | `docs/note.txt` | 读文件工具的测试文档 |
+| `test_security.py` | 安全测试脚本：20 条越权路径 + 10 条计算器注入用例，直测工具层（绕过 LLM、确定性测试），含自动构造软链接 |
 | `outputs/` | 写文件工具的输出目录，不提交 Git |
 
 ## 技术栈
@@ -144,6 +145,7 @@ docker run --rm --name agent-assistant -p 8000:8000 -e OLLAMA_BASE_URL=http://ho
 - `write_file` 只能写入 `outputs/`，越界路径会被拒绝；
 - `calculator` 只允许数字、括号和 `+ - * / **`，指数范围限制在 `-100 到 100`；
 - 工具不存在或执行异常时返回友好提示，不会让图直接崩溃。
+- `test_security.py` 对工具层做了确定性安全测试：20 条越权路径用例（相对穿越、编码变体、绝对路径、UNC、软链接外指等）全部未越权；10 条计算器注入用例（`__import__`、布尔常量、条件表达式等）全部拒绝。
 
 ## 已知限制
 
